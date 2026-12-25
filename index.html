@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Prunebit — secure, client-side crypto tools. Send, exchange, explore, and track crypto with private keys that stay in your browser.">
+  <meta name="color-scheme" content="light dark">
+  <title>Prunebit — Secure Client-Side Crypto Tools</title>
+  <style>
+    :root {
+      --bg: #F6F4F0;
+      --bg-warm: #F2EEE8;
+      --ink: #1F2D2B;
+      --muted: #5E6F6C;
+      --soft: #7A8A87;
+      --line: #DDD9D2;
+      --line-light: #E8E5DF;
+      --card: #FFFFFF;
+      --teal: #1F6F66;
+      --teal-dark: #185A53;
+      --teal-pale: #EDF7F5;
+      --teal-pale-2: #E3F1EE;
+      --amber: #B86E2E;
+      --amber-pale: #FBF3EA;
+      --danger: #B45447;
+      --shadow: 0 1px 2px rgba(31,45,43,0.04), 0 6px 16px rgba(31,45,43,0.03);
+      --radius: 16px;
+      --font: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101819; --bg-warm: #152021; --ink: #E7EFED; --muted: #A6B7B4; --soft: #889A97;
+        --line: #2B3C3E; --line-light: #213032; --card: #1A2628;
+        --teal: #55B8AB; --teal-dark: #3E9B8F; --teal-pale: #17312F; --teal-pale-2: #1C3B38;
+        --amber: #E2AF72; --amber-pale: #33281C; --danger: #E28674;
+        --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.22);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--ink); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-light); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+    .brand:hover { text-decoration: none; }
+    .brand-logo { width: 40px; height: 40px; flex: 0 0 auto; }
+    .brand-name { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-tag { font-size: 12px; color: var(--muted); display: block; margin-top: 1px; }
+    .nav-links { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: center; }
+    .nav-links a { color: var(--muted); font-size: 14px; font-weight: 500; }
+    .nav-links a:hover { color: var(--teal); text-decoration: none; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; border: 1px solid transparent; transition: all .15s ease; text-decoration: none; }
+    .btn:hover { text-decoration: none; }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+    .btn-ghost:hover { background: var(--teal-pale); border-color: color-mix(in srgb, var(--teal) 30%, var(--line)); color: var(--teal); }
+
+    .hero { padding: 72px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 32px; align-items: end; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; background: var(--teal-pale); color: var(--teal); border: 1px solid color-mix(in srgb, var(--teal) 18%, transparent); border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 18px; }
+    h1 { margin: 0 0 18px; font-size: clamp(34px, 5vw, 56px); line-height: 1.08; letter-spacing: -0.035em; max-width: 820px; }
+    .hero p.lead { margin: 0; font-size: 18px; color: var(--muted); max-width: 720px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .hero-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+    .hero-card h3 { margin: 0 0 10px; font-size: 15px; }
+    .hero-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+    .hero-card li + li { margin-top: 8px; }
+    .trust-row { display: flex; gap: 10px 20px; flex-wrap: wrap; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line-light); }
+    .trust-item { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .trust-dot { width: 7px; height: 7px; border-radius: 50%; background: #3D9E6A; flex: 0 0 auto; }
+
+    section { padding: 34px 0; }
+    .section-head { margin-bottom: 22px; }
+    .section-head h2 { margin: 0 0 8px; font-size: 30px; letter-spacing: -0.02em; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 760px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+    .card h3 { margin: 0 0 8px; font-size: 17px; letter-spacing: -0.01em; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .icon { width: 42px; height: 42px; border-radius: 12px; background: var(--teal-pale); color: var(--teal); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; border: 1px solid color-mix(in srgb, var(--teal) 14%, transparent); }
+    .icon svg { width: 20px; height: 20px; }
+
+    .feature-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .feature-list li { padding-left: 18px; position: relative; color: var(--muted); font-size: 14px; }
+    .feature-list li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+    .feature-list strong { color: var(--ink); }
+
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { padding: 13px 16px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--line-light); vertical-align: top; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); background: var(--bg-warm); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    .pill { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .pill-teal { background: var(--teal-pale); color: var(--teal); border: 1px solid color-mix(in srgb, var(--teal) 18%, transparent); }
+    .pill-amber { background: var(--amber-pale); color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 18%, transparent); }
+    .pill-muted { background: var(--bg-warm); color: var(--muted); border: 1px solid var(--line); }
+    .muted { color: var(--muted); }
+    .mono { font-family: var(--mono); font-size: 0.92em; }
+
+    .note { padding: 16px 18px; border-radius: 12px; background: var(--amber-pale); border: 1px solid color-mix(in srgb, var(--amber) 22%, transparent); color: var(--muted); font-size: 14px; }
+    .note strong { color: var(--ink); }
+    .note-teal { background: var(--teal-pale); border-color: color-mix(in srgb, var(--teal) 18%, transparent); }
+
+    .cta { background: linear-gradient(180deg, var(--teal-pale) 0%, var(--card) 100%); border: 1px solid color-mix(in srgb, var(--teal) 18%, var(--line)); border-radius: 22px; padding: 32px; box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .cta h2 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+    .cta p { margin: 0; color: var(--muted); max-width: 680px; }
+
+    .footer { padding: 36px 0 48px; border-top: 1px solid var(--line); margin-top: 24px; color: var(--muted); font-size: 14px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+    .footer-links { display: flex; gap: 10px 18px; flex-wrap: wrap; }
+    .footer small { display: block; margin-top: 14px; color: var(--soft); line-height: 1.7; max-width: 900px; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .hero { padding-top: 44px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 18px; }
+      .nav-links { width: 100%; }
+      .cta { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="https://prunebit.com/" aria-label="Prunebit home">
+        <svg class="brand-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="g" x1="10" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#2A8C82"/><stop offset="1" stop-color="#1F6F66"/></linearGradient></defs>
+          <rect x="4" y="4" width="40" height="40" rx="14" fill="url(#g)"/>
+          <path d="M18 31V16h6.8c4 0 6.7 2.2 6.7 5.6s-2.8 5.8-6.9 5.8H21.5V31H18Zm3.5-6.2h3c2.1 0 3.4-1.1 3.4-2.9 0-1.7-1.2-2.7-3.3-2.7h-3.1v5.6Z" fill="#F7FBFA"/>
+          <circle cx="31.5" cy="30.5" r="2.5" fill="#D7EFEA"/>
+        </svg>
+        <span>
+          <span class="brand-name">Prunebit</span>
+          <span class="brand-tag">Secure crypto transaction tool</span>
+        </span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#coins">Supported coins</a>
+        <a href="#security">Security</a>
+        <a href="#tools">Tools</a>
+        <a class="btn btn-primary" href="https://app.prunebit.com/">Open App</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Client-side &middot; Private keys stay local</div>
+        <h1>Simple, secure crypto transaction tools.</h1>
+        <p class="lead">Prunebit helps you validate addresses, check balances, sign transactions locally, broadcast safely, and explore crypto data &mdash; without handing your private keys to a server.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://app.prunebit.com/">Open Wallet App</a>
+          <a class="btn btn-ghost" href="https://prunebit.com/">Visit Website</a>
+          <a class="btn btn-ghost" href="https://app.prunebit.com/file/prunebit-app.apk">Download Android APK</a>
+        </div>
+        <div class="trust-row" aria-label="Highlights">
+          <span class="trust-item"><span class="trust-dot"></span>Local signing in your browser</span>
+          <span class="trust-item"><span class="trust-dot"></span>Real-time balance &amp; fee estimates</span>
+          <span class="trust-item"><span class="trust-dot"></span>Trezor hardware wallet support</span>
+          <span class="trust-item"><span class="trust-dot"></span>No account required</span>
+        </div>
+      </div>
+      <div class="hero-card">
+        <h3>What Prunebit is built for</h3>
+        <ul>
+          <li>Sending supported crypto with a clear, step-by-step flow.</li>
+          <li>Checking an address and balance before you transact.</li>
+          <li>Signing UTXO transactions locally (BTC, LTC, DOGE) with your key or Trezor.</li>
+          <li>Exploring transactions, prices, and charts with public market/blockchain data.</li>
+          <li>Swapping assets through the integrated exchange flow.</li>
+        </ul>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Features</h2>
+          <p>Prunebit is a lightweight, non-custodial web app focused on safe transaction workflows and transparent crypto tools.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></div>
+            <h3>Send crypto</h3>
+            <p>Validate the address, check live balance, estimate network fees, review details, then sign and broadcast in a guided 4-step flow.</p>
+          </div>
+          <div class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M16 12h.01"></path></svg></div>
+            <h3>Local signing</h3>
+            <p>Private keys are used only in your browser to sign the transaction. Prunebit does not store your key or take custody of funds.</p>
+          </div>
+          <div class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 20 6v6c0 5-3.5 7.5-8 10-4.5-2.5-8-5-8-10V6l8-4Z"></path><path d="m9 12 2 2 4-5"></path></svg></div>
+            <h3>Trezor hardware wallet</h3>
+            <p>Sign supported UTXO transactions with a Trezor device (BTC, LTC, DOGE) using a derivation path you can verify and customize.</p>
+          </div>
+          <div class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg></div>
+            <h3>Exchange</h3>
+            <p>Get an estimate and create an exchange through the integrated ChangeNOW-powered flow, with status tracking inside the app.</p>
+          </div>
+          <div class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></div>
+            <h3>Explorer, prices &amp; charts</h3>
+            <p>Look up balances/transactions, view live prices, and open simple charts powered by public blockchain and market APIs.</p>
+          </div>
+          <div class="card">
+            <div class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18"></path><path d="M5 7h14"></path><path d="M5 12h14"></path><path d="M5 17h14"></path></svg></div>
+            <h3>Practical UX</h3>
+            <p>Dark mode, multi-language UI, mobile-friendly layout, Android APK download, and clear status/fee summaries before you send.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Security &amp; privacy</h2>
+          <p>Prunebit is designed to minimize trust. The sensitive part &mdash; signing &mdash; happens locally.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>How it works</h3>
+            <ul class="feature-list">
+              <li><strong>Client-side signing.</strong> Your private key is used in the browser to sign a transaction and is not sent to Prunebit.</li>
+              <li><strong>You review before broadcast.</strong> Amount, recipient, fee, and total are shown before sending.</li>
+              <li><strong>Public data only.</strong> Balance/UTXO/fee data is fetched from public APIs (with same-origin proxy fallback where needed).</li>
+              <li><strong>Hardware wallet option.</strong> For supported coins, Trezor can sign without exposing keys to the page.</li>
+              <li><strong>No custody.</strong> Prunebit does not hold funds, accounts, or recovery phrases.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Important notes</h3>
+            <ul class="feature-list">
+              <li><strong>Transactions are irreversible.</strong> Always verify the address and network before sending.</li>
+              <li><strong>Use a trusted device.</strong> A compromised browser or device can compromise any wallet.</li>
+              <li><strong>Testnet available.</strong> Bitcoin Testnet (tBTC) is supported for safe testing.</li>
+              <li><strong>API limits happen.</strong> Public endpoints may rate-limit; the app includes fallbacks and clear error messages.</li>
+              <li><strong>Not financial advice.</strong> Prunebit is a tool; you are responsible for transaction decisions.</li>
+            </ul>
+            <div class="note note-teal" style="margin-top:16px;">
+              <strong>Tip:</strong> For larger amounts, verify on a hardware wallet and double-check the recipient address on a second channel.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="coins">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Supported coins</h2>
+          <p>Prunebit supports address validation, balance lookup, and transaction tools across multiple networks. Sending availability depends on the coin/network type.</p>
+        </div>
+        <div class="table-wrap">
+          <table aria-label="Supported coins">
+            <thead>
+              <tr>
+                <th>Coin</th>
+                <th>Symbol</th>
+                <th>Network / Type</th>
+                <th>In-app send</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Bitcoin</td><td class="mono">BTC</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">Local signing + Trezor hardware wallet.</td></tr>
+              <tr><td>Bitcoin Testnet</td><td class="mono">tBTC</td><td>UTXO &middot; Testnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">For safe testing (no real value).</td></tr>
+              <tr><td>Litecoin</td><td class="mono">LTC</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">Local signing + Trezor hardware wallet.</td></tr>
+              <tr><td>Dogecoin</td><td class="mono">DOGE</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">Local signing + Trezor hardware wallet.</td></tr>
+              <tr><td>Bitcoin Cash</td><td class="mono">BCH</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">CashAddr/legacy handling supported.</td></tr>
+              <tr><td>Dash</td><td class="mono">DASH</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">UTXO signing/broadcast flow.</td></tr>
+              <tr><td>Zcash</td><td class="mono">ZEC</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">Transparent address flow.</td></tr>
+              <tr><td>Ravencoin</td><td class="mono">RVN</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">UTXO signing/broadcast flow.</td></tr>
+              <tr><td>Verge</td><td class="mono">XVG</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">UTXO signing/broadcast flow.</td></tr>
+              <tr><td>DigiByte</td><td class="mono">DGB</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">UTXO signing/broadcast flow.</td></tr>
+              <tr><td>Bitcoin Gold</td><td class="mono">BTG</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-amber">Limited</span></td><td class="muted">Balance/validation supported; sending may be limited/experimental.</td></tr>
+              <tr><td>Litecoin Cash</td><td class="mono">LCC</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-muted">Not available</span></td><td class="muted">Balance/validation supported; in-app sending not available.</td></tr>
+              <tr><td>Dingocoin</td><td class="mono">DINGO</td><td>UTXO &middot; Mainnet</td><td><span class="pill pill-muted">Not available</span></td><td class="muted">Balance/validation supported; in-app sending not available.</td></tr>
+              <tr><td>Ethereum</td><td class="mono">ETH</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast (public RPC).</td></tr>
+              <tr><td>Polygon</td><td class="mono">POL</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>BNB Smart Chain</td><td class="mono">BNB</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>Avalanche C-Chain</td><td class="mono">AVAX</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>Arbitrum One</td><td class="mono">ETH</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>Optimism</td><td class="mono">ETH</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>Base</td><td class="mono">ETH</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>Ethereum Classic</td><td class="mono">ETC</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>Fantom Opera</td><td class="mono">FTM</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>Gnosis</td><td class="mono">XDAI</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>Cronos</td><td class="mono">CRO</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>Celo</td><td class="mono">CELO</td><td>EVM &middot; Mainnet</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">EVM signing/broadcast.</td></tr>
+              <tr><td>Tether</td><td class="mono">USDT</td><td>ERC-20 &middot; Ethereum</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">Token transfer (gas paid in ETH).</td></tr>
+              <tr><td>USD Coin</td><td class="mono">USDC</td><td>ERC-20 &middot; Ethereum</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">Token transfer (gas paid in ETH).</td></tr>
+              <tr><td>Dai</td><td class="mono">DAI</td><td>ERC-20 &middot; Ethereum</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">Token transfer (gas paid in ETH).</td></tr>
+              <tr><td>Chainlink</td><td class="mono">LINK</td><td>ERC-20 &middot; Ethereum</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">Token transfer (gas paid in ETH).</td></tr>
+              <tr><td>Uniswap</td><td class="mono">UNI</td><td>ERC-20 &middot; Ethereum</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">Token transfer (gas paid in ETH).</td></tr>
+              <tr><td>Wrapped Bitcoin</td><td class="mono">WBTC</td><td>ERC-20 &middot; Ethereum</td><td><span class="pill pill-teal">Supported</span></td><td class="muted">Token transfer (gas paid in ETH).</td></tr>
+              <tr><td>Nano</td><td class="mono">XNO</td><td>Nano</td><td><span class="pill pill-muted">Not available</span></td><td class="muted">Balance/validation supported; in-app sending not available.</td></tr>
+              <tr><td>Kaspa</td><td class="mono">KAS</td><td>Kaspa</td><td><span class="pill pill-muted">Not available</span></td><td class="muted">Balance/validation supported; in-app sending not available.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note" style="margin-top:16px;">
+          <strong>Note:</strong> “Supported” means the coin is available in the Prunebit app workflow. Network conditions, public API availability, and coin-specific rules can affect sending. Always verify details before broadcasting.
+        </div>
+      </div>
+    </section>
+    <section id="tools">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Tools &amp; pages</h2>
+          <p>Everything is available on the Prunebit website as simple, fast pages.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card"><h3><a href="https://app.prunebit.com/">Wallet App</a></h3><p>Send and exchange with local signing, fee estimates, and step-by-step review.</p></div>
+          <div class="card"><h3><a href="https://prunebit.com/explorer.html">Explorer</a></h3><p>Check address/transaction details across supported networks.</p></div>
+          <div class="card"><h3><a href="https://prunebit.com/price.html">Prices</a></h3><p>Live market prices for popular assets.</p></div>
+          <div class="card"><h3><a href="https://prunebit.com/chart.html">Charts</a></h3><p>Simple historical price charts with selectable ranges.</p></div>
+          <div class="card"><h3><a href="https://prunebit.com/fees.html">Fees</a></h3><p>Transparent fee/pricing information.</p></div>
+          <div class="card"><h3><a href="https://prunebit.com/help-center/">Help Center</a></h3><p>Guides for sending, security, explorer, and troubleshooting.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="cta">
+          <div>
+            <h2>Ready to use Prunebit?</h2>
+            <p>Open the app to send or exchange crypto, or browse the website for explorer, prices, charts, and guides. Your keys stay local.</p>
+          </div>
+          <div class="hero-actions" style="margin-top:0;">
+            <a class="btn btn-primary" href="https://app.prunebit.com/">Open App</a>
+            <a class="btn btn-ghost" href="https://prunebit.com/">prunebit.com</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <div class="brand" style="margin-bottom:8px;">
+          <svg class="brand-logo" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="width:32px;height:32px;">
+            <defs><linearGradient id="g2" x1="10" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#2A8C82"/><stop offset="1" stop-color="#1F6F66"/></linearGradient></defs>
+            <rect x="4" y="4" width="40" height="40" rx="14" fill="url(#g2)"/>
+            <path d="M18 31V16h6.8c4 0 6.7 2.2 6.7 5.6s-2.8 5.8-6.9 5.8H21.5V31H18Zm3.5-6.2h3c2.1 0 3.4-1.1 3.4-2.9 0-1.7-1.2-2.7-3.3-2.7h-3.1v5.6Z" fill="#F7FBFA"/>
+            <circle cx="31.5" cy="30.5" r="2.5" fill="#D7EFEA"/>
+          </svg>
+          <span class="brand-name" style="font-size:18px;">Prunebit</span>
+        </div>
+        <div>&copy; 2026 Prunebit. Client-side signing.</div>
+        <small>This page describes the Prunebit product and supported coins/features. It is informational only and does not include the app source code. Crypto transactions are irreversible &mdash; always verify addresses and network details before sending.</small>
+      </div>
+      <div class="footer-links">
+        <a href="https://prunebit.com/">Website</a>
+        <a href="https://app.prunebit.com/">App</a>
+        <a href="https://prunebit.com/help-center/">Help Center</a>
+        <a href="https://prunebit.com/security.html">Security</a>
+        <a href="https://prunebit.com/terms.html">Terms</a>
+        <a href="https://prunebit.com/contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
